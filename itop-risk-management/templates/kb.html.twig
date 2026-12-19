@@ -1,0 +1,19 @@
+<div class="rm-ws">
+	<div class="rm-header"><h1>{{ 'RiskMgmt:WS:KbTitle'|dict_s }}</h1></div>
+	{% include 'messages.html.twig' %}
+	<div class="rm-cols">
+		<section class="rm-col">
+			<table class="rm-table">
+				<tbody>{% for item in counts %}<tr><td><a href="{{ item.url }}">{{ item.label }}</a></td><td class="rm-num">{{ item.count }}</td></tr>{% endfor %}</tbody>
+			</table>
+		</section>
+		<section class="rm-col">
+			<form method="post" action="{{ action_url }}" class="rm-form">
+				{% include 'hidden.html.twig' with {action: 'kb_import'} %}
+				<label>{{ 'RiskMgmt:WS:Language'|dict_s }}<select name="language">{% for id, name in languages %}<option value="{{ id }}"{{ id == language ? ' selected' : '' }}>{{ name }}</option>{% endfor %}</select></label>
+				<p class="rm-hint">{{ 'RiskMgmt:WS:KbHint'|dict_s }}</p>
+				<button type="submit" class="ibo-button ibo-is-regular ibo-is-primary">{{ 'RiskMgmt:WS:KbImport'|dict_s }}</button>
+			</form>
+		</section>
+	</div>
+</div>

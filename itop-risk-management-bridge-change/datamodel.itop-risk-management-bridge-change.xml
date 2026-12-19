@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<itop_design xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="3.2">
+  <classes>
+    <class id="RiskRecommendation" _delta="must_exist">
+      <fields>
+        <field id="change_id" xsi:type="AttributeExternalKey" _delta="define">
+          <sql>change_id</sql>
+          <target_class>Change</target_class>
+          <is_null_allowed>true</is_null_allowed>
+          <on_target_delete>DEL_AUTO</on_target_delete>
+        </field>
+      </fields>
+      <presentation>
+        <details>
+          <items>
+            <item id="change_id" _delta="define">
+              <rank>105</rank>
+            </item>
+          </items>
+        </details>
+        <list>
+          <items>
+            <item id="change_id" _delta="define">
+              <rank>105</rank>
+            </item>
+          </items>
+        </list>
+      </presentation>
+    </class>
+    <class id="Change" _delta="must_exist">
+      <fields>
+        <field id="risk_recommendations_list" xsi:type="AttributeLinkedSet" _delta="define">
+          <linked_class>RiskRecommendation</linked_class>
+          <ext_key_to_me>change_id</ext_key_to_me>
+          <edit_mode>add_remove</edit_mode>
+          <count_min>0</count_min>
+          <count_max>0</count_max>
+        </field>
+      </fields>
+      <presentation>
+        <details>
+          <items>
+            <item id="risk_recommendations_list" _delta="define">
+              <rank>200</rank>
+            </item>
+          </items>
+        </details>
+      </presentation>
+    </class>
+  </classes>
+</itop_design>

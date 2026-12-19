@@ -1,0 +1,80 @@
+<div class="rm-toolbar">
+	{% if can_edit and not analysis.is_snapshot %}
+		<a class="ibo-button ibo-is-regular ibo-is-primary" href="{{ new_url }}">{{ 'RiskMgmt:WS:NewRecommendation'|dict_s }}</a>
+		<form method="post" action="{{ action_url }}" class="rm-inline">
+			{% include 'hidden.html.twig' with {action: 'reco_reset'} %}
+			<button type="submit" class="ibo-button ibo-is-regular ibo-is-neutral">{{ 'RiskMgmt:WS:ResetOrder'|dict_s }}</button>
+		</form>
+	{% endif %}
+</div>
+<p class="rm-hint">{{ 'RiskMgmt:WS:PlanHint'|dict_s }}</p>
+{% for reco in plan %}
+	<section class="rm-reco">
+		<h3>
+			{{ reco.position }}. <a href="{{ reco.url }}">{{ reco.code }}</a> <span class="rm-tag rm-importance-{{ reco.importance }}">{{ reco.importance_label }}</span>
+			{% if can_edit %}
+				{% for direction in ['up', 'down'] %}
+					<form method="post" action="{{ action_url }}" class="rm-inline">
+						{% include 'hidden.html.twig' with {action: 'reco_move'} %}
+						<input type="hidden" name="recommendation_id" value="{{ reco.id }}"><input type="hidden" name="direction" value="{{ direction }}">
+						<button type="submit" class="rm-icon" aria-label="{{ ('RiskMgmt:WS:Move:' ~ direction)|dict_s }}" title="{{ ('RiskMgmt:WS:Move:' ~ direction)|dict_s }}">{{ direction == 'up' ? '▲' : '▼' }}</button>
+					</form>
+				{% endfor %}
+			{% endif %}
+		</h3>
+		<p>{{ reco.description }}</p>
+		<p class="rm-sub">{{ 'RiskMgmt:WS:Responsible'|dict_s }}: {{ reco.responsible ?: '-' }} · {{ 'RiskMgmt:WS:DueDate'|dict_s }}: {{ reco.due_date ?: '-' }} · {{ 'RiskMgmt:WS:Status'|dict_s }}: {{ reco.status_label }}</p>
+		{% if reco.change %}
+			<p class="rm-sub">{{ 'RiskMgmt:WS:Change'|dict_s }}: <a href="{{ reco.change.url }}">{{ reco.change.ref }}</a> ({{ reco.change.status }})</p>
+		{% elseif can_create_change %}
+			<form method="post" action="{{ action_url }}" class="rm-inline">
+				{% include 'hidden.html.twig' with {action: 'reco_change'} %}
+				<input type="hidden" name="recommendation_id" value="{{ reco.id }}">
+				<button type="submit" class="ibo-button ibo-is-regular ibo-is-neutral">{{ 'RiskMgmt:WS:CreateChange'|dict_s }}</button>
+			</form>
+		{% endif %}
+		<table class="rm-table">
+			<thead><tr><th>{{ 'RiskMgmt:WS:Risk'|dict_s }}</th><th>{{ 'RiskMgmt:WS:CurrentRisk'|dict_s }}</th><th>{{ 'RiskMgmt:WS:CommentAfter'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Implementation'|dict_s }}</th></tr></thead>
+			<tbody>
+			{% for link in reco.links %}
+				<tr>
+					<td><a href="{{ link.url }}">{{ link.risk }}</a></td>
+					<td class="rm-num rm-level-{{ link.level }}">{{ link.value >= 0 ? link.value : '' }}</td>
+					<td>{{ link.comment_after }}</td>
+					<td>{% if can_edit %}
+						<form method="post" action="{{ action_url }}" class="rm-inline">
+							{% include 'hidden.html.twig' with {action: 'reco_validate'} %}
+							<input type="hidden" name="link_class" value="{{ link.link_class }}"><input type="hidden" name="link_id" value="{{ link.link_id }}">
+							<input type="text" name="comment" maxlength="2000" placeholder="{{ 'RiskMgmt:WS:ImplementationComment'|dict_s }}" aria-label="{{ 'RiskMgmt:WS:ImplementationComment'|dict_s }}">
+							<button type="submit" class="ibo-button ibo-is-regular ibo-is-primary">{{ 'RiskMgmt:WS:Validate'|dict_s }}</button>
+						</form>
+					{% endif %}</td>
+				</tr>
+			{% endfor %}
+			</tbody>
+		</table>
+	</section>
+{% else %}
+	<p>{{ 'RiskMgmt:WS:EmptyPlan'|dict_s }}</p>
+{% endfor %}
+{% if others is not empty %}
+	<h2>{{ 'RiskMgmt:WS:OtherRecommendations'|dict_s }}</h2>
+	<table class="rm-table">
+		<thead><tr><th>{{ 'RiskMgmt:WS:Code'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Description'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Status'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Implemented'|dict_s }}</th></tr></thead>
+		<tbody>{% for reco in others %}<tr><td><a href="{{ reco.url }}">{{ reco.code }}</a></td><td>{{ reco.description }}</td><td>{{ reco.status_label }}</td><td class="rm-num">{{ reco.counter_treated }}</td></tr>{% endfor %}</tbody>
+	</table>
+{% endif %}
+<h2>{{ 'RiskMgmt:WS:History'|dict_s }}</h2>
+<table class="rm-table">
+	<thead><tr><th>{{ 'RiskMgmt:WS:Date'|dict_s }}</th><th>{{ 'RiskMgmt:WS:By'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Code'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Risk'|dict_s }}</th>
+		<th>{{ 'RiskMgmt:WS:Comment'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Before'|dict_s }}</th><th>{{ 'RiskMgmt:WS:After'|dict_s }}</th></tr></thead>
+	<tbody>
+	{% for entry in history %}
+		<tr><td>{{ entry.validated_at }}</td><td>{{ entry.validated_by }}</td><td>{{ entry.reco_code }}{{ entry.is_final ? ' ✓' : '' }}</td>
+			<td>{{ entry.risk_op_description ?: entry.risk_instance ~ ' / ' ~ entry.risk_threat ~ ' / ' ~ entry.risk_vulnerability }}</td>
+			<td>{{ entry.implementation_comment }}</td><td class="rm-num">{{ entry.risk_before >= 0 ? entry.risk_before : '' }}</td><td class="rm-num">{{ entry.risk_after >= 0 ? entry.risk_after : '' }}</td></tr>
+	{% else %}
+		<tr><td colspan="7">-</td></tr>
+	{% endfor %}
+	</tbody>
+</table>

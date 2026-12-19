@@ -1,0 +1,20 @@
+<p class="rm-hint">{{ 'RiskMgmt:WS:ThreatsHint'|dict_s }}</p>
+<div class="rm-scroll">
+<table class="rm-table">
+	<thead><tr><th>{{ 'RiskMgmt:WS:Code'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Threat'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Theme'|dict_s }}</th><th>CIA</th>
+		<th>{{ 'RiskMgmt:WS:Probability'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Trend'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Comment'|dict_s }}</th></tr></thead>
+	<tbody>
+	{% for threat in rows %}
+		{% set extra = {'threat-id': threat.threat_id, 'analysis-id': analysis.id} %}
+		<tr data-row>
+			<td>{{ threat.code }}</td><td>{{ threat.name }}</td><td>{{ threat.theme }}</td><td>{{ threat.criteria }}</td>
+			<td>{% include 'select.html.twig' with {cls: 'RiskThreatAssessment', id: threat.assessment.id, field: 'qualification', value: threat.assessment.qualification, options: threat_scale, editable: can_edit} %}</td>
+			<td>{% include 'select.html.twig' with {cls: 'RiskThreatAssessment', id: threat.assessment.id, field: 'trend', value: threat.assessment.trend, options: trends, editable: can_edit} %}</td>
+			<td>{% include 'text.html.twig' with {cls: 'RiskThreatAssessment', id: threat.assessment.id, field: 'comment', value: threat.assessment.comment, editable: can_edit} %}</td>
+		</tr>
+	{% else %}
+		<tr><td colspan="7">{{ 'RiskMgmt:WS:NoRisk'|dict_s }}</td></tr>
+	{% endfor %}
+	</tbody>
+</table>
+</div>

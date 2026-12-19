@@ -1,0 +1,23 @@
+<div class="rm-maps">
+{% for code, map in maps %}
+	<section class="rm-map">
+		<h2>{{ ('RiskMgmt:WS:Map:' ~ code)|dict_s }}</h2>
+		<table class="rm-table rm-carto">
+			<thead><tr><th>{{ 'RiskMgmt:WS:ImpactLikelihood'|dict_s }}</th>{% for likelihood in map.likelihoods %}<th>{{ likelihood }}</th>{% endfor %}</tr></thead>
+			<tbody>
+			{% for impact in map.impacts %}
+				<tr><th>{{ impact }}</th>
+					{% for likelihood in map.likelihoods %}
+						{% set cell = map.cells[impact][likelihood] %}
+						<td class="rm-num rm-level-{{ cell.level }}">{{ cell.count > 0 ? cell.count : '' }}</td>
+					{% endfor %}
+				</tr>
+			{% endfor %}
+			</tbody>
+		</table>
+		<p class="rm-totals">
+			{% for level, count in map.totals %}<span class="rm-level-{{ level }}">{{ ('RiskMgmt:WS:Level:' ~ level)|dict_s }}: {{ count }}</span> {% endfor %}
+		</p>
+	</section>
+{% endfor %}
+</div>

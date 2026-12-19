@@ -1,0 +1,69 @@
+/* Risk management workspace @license http://opensource.org/licenses/AGPL-3.0 */
+.rm-ws { padding: 0 1rem 2rem; }
+.rm-header h1 { margin: .5rem 0 .2rem; font-size: 1.4rem; }
+.rm-badge, .rm-tag { display: inline-block; font-size: .75rem; padding: 0 .35rem; border-radius: .3rem; background: #e8edf3; color: #24292f; vertical-align: middle; }
+.rm-sub, .rm-hint { color: #57606a; font-size: .8rem; }
+.rm-tabs { display: flex; flex-wrap: wrap; gap: .2rem; border-bottom: 2px solid #1f3864; margin: .8rem 0 1rem; }
+.rm-tabs a { padding: .45rem .8rem; border-radius: .4rem .4rem 0 0; text-decoration: none; color: #1f3864; }
+.rm-tabs a:hover, .rm-tabs a:focus { background: #e8edf3; }
+.rm-tabs a.rm-active { background: #1f3864; color: #fff; }
+.rm-alert { padding: .5rem .8rem; border-radius: .3rem; margin: .4rem 0; border-left: 4px solid; }
+.rm-alert-ok { background: #e6f4ea; border-color: #1e7e34; }
+.rm-alert-error { background: #fdecea; border-color: #b00020; }
+.rm-alert-warning { background: #fff4e5; border-color: #b26a00; }
+.rm-status { min-height: 1.3rem; font-size: .85rem; color: #1e7e34; }
+.rm-status.rm-bad { color: #b00020; }
+.rm-table { border-collapse: collapse; width: 100%; font-size: .82rem; margin-bottom: 1rem; }
+.rm-table th, .rm-table td { border: 1px solid #d0d7de; padding: .25rem .4rem; vertical-align: top; text-align: left; }
+.rm-table thead th { background: #eef2f7; position: sticky; top: 0; z-index: 1; }
+.rm-table select, .rm-table textarea, .rm-table input[type="text"] { font-size: .82rem; max-width: 100%; }
+.rm-sheet textarea { min-width: 13rem; }
+/* The iTop theme gives every textarea a 10-12rem minimum height: the rows of each field decide here */
+.rm-ws textarea { min-height: 0; }
+.rm-scroll { overflow: auto; max-height: 75vh; }
+.rm-num, .rm-center { text-align: center !important; }
+.rm-level-low { background: #d6f107; }
+.rm-level-medium { background: #ffbc1c; }
+.rm-level-high { background: #fd661f; }
+.rm-inherited { font-style: italic; color: #57606a; }
+.rm-selected { background: #eef6ff; }
+.rm-saving { outline: 2px dashed #8c959f; }
+.rm-error-field { outline: 2px solid #b00020; }
+.rm-cols { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+.rm-col { flex: 1 1 28rem; min-width: 0; }
+.rm-form { margin: 1rem 0; padding: .8rem; border: 1px solid #d0d7de; border-radius: .4rem; background: #f6f8fa; }
+.rm-form label { display: block; margin: .4rem 0; font-weight: 600; }
+.rm-form input[type="text"], .rm-form input[type="password"], .rm-form select, .rm-form textarea { display: block; width: 100%; font-weight: normal; margin-top: .2rem; }
+.rm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .2rem 1rem; }
+.rm-grid h3, .rm-wide { grid-column: 1 / -1; }
+.rm-form-compact { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.rm-inline { display: inline-flex; gap: .3rem; align-items: center; margin: 0 .2rem; }
+.rm-confirm { font-size: .75rem; font-weight: normal; }
+.rm-icon { border: 1px solid #d0d7de; background: #fff; border-radius: .3rem; cursor: pointer; padding: 0 .35rem; }
+.rm-filters { display: flex; flex-wrap: wrap; gap: .8rem; align-items: flex-end; margin-bottom: .6rem; }
+.rm-filters label { display: flex; flex-direction: column; font-size: .8rem; }
+.rm-count { color: #57606a; font-size: .8rem; }
+.rm-toolbar { display: flex; gap: .5rem; align-items: center; margin-bottom: .5rem; }
+.rm-reco { border: 1px solid #d0d7de; border-radius: .4rem; padding: .5rem .8rem; margin-bottom: .8rem; }
+.rm-reco h3 { margin: .2rem 0; display: flex; align-items: center; gap: .4rem; }
+.rm-importance-high { background: #fd661f; }
+.rm-importance-medium { background: #ffbc1c; }
+.rm-importance-low { background: #d6f107; }
+.rm-maps { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem; }
+.rm-map { max-width: 100%; overflow-x: auto; }
+.rm-carto { width: auto; }
+.rm-carto th, .rm-carto td { min-width: 2.2rem; height: 2rem; text-align: center; vertical-align: middle; }
+.rm-totals span { display: inline-block; padding: .1rem .5rem; border-radius: .3rem; margin-right: .3rem; }
+.rm-step { margin-bottom: 1.5rem; }
+.rm-checklist { list-style: none; padding: 0; margin: 0; }
+.rm-checklist > li { padding: .5rem 0; border-bottom: 1px solid #d0d7de; }
+.rm-checklist > li > a { margin-left: .75rem; font-size: .8rem; }
+.rm-block { display: block; margin-top: .5rem; font-size: .8rem; }
+.rm-block textarea { display: block; width: 100%; }
+.rm-guide { margin-top: .4rem; font-size: .8rem; }
+.rm-pre { white-space: pre-line; }
+.rm-questions td:first-child { width: 40%; }
+.rm-questions textarea { width: 100%; }
+.rm-choices { border: 0; padding: 0; margin: 0; }
+.rm-choices label { display: inline-block; margin: 0 1rem .3rem 0; white-space: nowrap; }
+.rm-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

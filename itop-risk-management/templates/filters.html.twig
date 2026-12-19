@@ -1,0 +1,29 @@
+<form method="get" action="{{ filter_url }}" class="rm-filters">
+	<input type="hidden" name="exec_module" value="itop-risk-management">
+	<input type="hidden" name="exec_page" value="index.php">
+	<input type="hidden" name="c[menu]" value="RiskManagement:Workspace">
+	<input type="hidden" name="analysis_id" value="{{ analysis.id }}">
+	<input type="hidden" name="tab" value="{{ tab }}">
+	<label>{{ 'RiskMgmt:WS:Asset'|dict_s }}
+		<select name="instance_id">
+			<option value="0">{{ 'RiskMgmt:WS:All'|dict_s }}</option>
+			{% for instance in instances %}
+				<option value="{{ instance.id }}"{{ instance.id == filters.instance_id ? ' selected' : '' }}>{{ instance.indent }}{{ instance.name }}</option>
+			{% endfor %}
+		</select>
+	</label>
+	<label>{{ 'RiskMgmt:WS:Level'|dict_s }}
+		<select name="level">
+			<option value="">{{ 'RiskMgmt:WS:All'|dict_s }}</option>
+			{% for code, label in levels %}<option value="{{ code }}"{{ code == filters.level ? ' selected' : '' }}>{{ label }}</option>{% endfor %}
+		</select>
+	</label>
+	<label>{{ 'RiskMgmt:WS:Treatment'|dict_s }}
+		<select name="kind">
+			<option value="">{{ 'RiskMgmt:WS:All'|dict_s }}</option>
+			{% for code, label in kinds %}<option value="{{ code }}"{{ code == filters.kind ? ' selected' : '' }}>{{ label }}</option>{% endfor %}
+		</select>
+	</label>
+	<button type="submit" class="ibo-button ibo-is-regular ibo-is-neutral">{{ 'RiskMgmt:WS:Filter'|dict_s }}</button>
+	<span class="rm-count">{{ 'RiskMgmt:WS:RowCount'|dict_format(rows|length) }}{% if truncated %} — {{ 'RiskMgmt:WS:Truncated'|dict_s }}{% endif %}</span>
+</form>

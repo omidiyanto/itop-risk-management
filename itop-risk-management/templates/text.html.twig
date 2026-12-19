@@ -1,0 +1,1 @@
+<textarea rows="2" data-class="{{ cls }}" data-id="{{ id }}" data-field="{{ field }}"{% for name, val in extra|default({}) %} data-{{ name }}="{{ val }}"{% endfor %}{{ editable ? '' : ' disabled' }}>{{ value }}</textarea>

@@ -1,0 +1,28 @@
+{% if can_edit %}
+	<form method="post" action="{{ action_url }}" class="rm-form rm-grid">
+		{% include 'hidden.html.twig' with {action: 'deliverable'} %}
+		<h3>{{ 'RiskMgmt:WS:Generate'|dict_s }}</h3>
+		<label>{{ 'RiskMgmt:WS:DocType'|dict_s }}<select name="doc_type">{% for code, label in types %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></label>
+		<label>{{ 'RiskMgmt:WS:Name'|dict_s }}<input type="text" name="name" maxlength="255" placeholder="{{ 'RiskMgmt:WS:DefaultName'|dict_s }}"></label>
+		<label>{{ 'RiskMgmt:WS:Version'|dict_s }}<input type="text" name="version" maxlength="50" value="1.0"></label>
+		<label>{{ 'RiskMgmt:WS:Status'|dict_s }}<select name="status">{% for code, label in statuses %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></label>
+		<label>{{ 'RiskMgmt:WS:Classification'|dict_s }}<input type="text" name="classification" maxlength="255" value="Internal"></label>
+		<label>{{ 'RiskMgmt:WS:CustomerResponsible'|dict_s }}<input type="text" name="customer_responsible" maxlength="255"></label>
+		<label>{{ 'RiskMgmt:WS:ManagerResponsible'|dict_s }}<input type="text" name="manager_responsible" maxlength="255" value="{{ manager }}"></label>
+		<label>{{ 'RiskMgmt:WS:Referential'|dict_s }}<select name="referential_id"><option value="0">{{ 'RiskMgmt:WS:All'|dict_s }}</option>{% for id, name in referentials %}<option value="{{ id }}">{{ name }}</option>{% endfor %}</select></label>
+		<label>{{ 'RiskMgmt:WS:RecordOfProcessing'|dict_s }}<select name="record_id"><option value="0">-</option>{% for id, name in records %}<option value="{{ id }}">{{ name }}</option>{% endfor %}</select></label>
+		<label class="rm-wide">{{ 'RiskMgmt:WS:Summary'|dict_s }}<textarea name="summary" rows="3"></textarea></label>
+		<div class="rm-wide"><button type="submit" class="ibo-button ibo-is-regular ibo-is-primary">{{ 'RiskMgmt:WS:Generate'|dict_s }}</button></div>
+	</form>
+{% endif %}
+<table class="rm-table">
+	<thead><tr><th>{{ 'RiskMgmt:WS:Name'|dict_s }}</th><th>{{ 'RiskMgmt:WS:DocType'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Version'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Status'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Date'|dict_s }}</th><th></th></tr></thead>
+	<tbody>
+	{% for deliverable in rows %}
+		<tr><td><a href="{{ deliverable.url }}">{{ deliverable.name }}</a></td><td>{{ deliverable.type }}</td><td>{{ deliverable.version }}</td><td>{{ deliverable.status_label }}</td>
+			<td>{{ deliverable.generated_at }}</td><td>{% if deliverable.download %}<a href="{{ deliverable.download }}">{{ 'RiskMgmt:WS:Download'|dict_s }}</a>{% endif %}</td></tr>
+	{% else %}
+		<tr><td colspan="6">-</td></tr>
+	{% endfor %}
+	</tbody>
+</table>

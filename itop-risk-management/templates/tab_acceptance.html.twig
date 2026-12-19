@@ -1,0 +1,28 @@
+<p class="rm-hint">{{ 'RiskMgmt:WS:AcceptanceHint'|dict_s }}</p>
+{% if without_approver > 0 %}<div class="rm-alert rm-alert-warning">{{ 'RiskMgmt:WS:WithoutApprover'|dict_format(without_approver) }}</div>{% endif %}
+<table class="rm-table">
+	<thead><tr><th>{{ 'RiskMgmt:WS:Risk'|dict_s }}</th><th>{{ 'RiskMgmt:WS:ResidualRisk'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Approver'|dict_s }}</th>
+		<th>{{ 'RiskMgmt:WS:Decision'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Record'|dict_s }}</th></tr></thead>
+	<tbody>
+	{% for risk in rows %}
+		<tr>
+			<td><a href="{{ risk.url }}">{{ risk.name }}</a></td>
+			<td class="rm-num rm-level-{{ risk.level }}">{{ risk.value >= 0 ? risk.value : '' }}</td>
+			<td>{{ risk.approver }}</td>
+			<td>{% if risk.residual_decision %}<strong>{{ decisions[risk.residual_decision]|default(risk.residual_decision) }}</strong>
+				<div class="rm-sub">{{ risk.residual_decided_at }} · {{ risk.residual_performed_by }}{% if risk.residual_performed_on_behalf %} · <strong>{{ 'RiskMgmt:WS:OnBehalf'|dict_s }}</strong>{% endif %}</div><div>{{ risk.residual_justification }}</div>{% else %}-{% endif %}</td>
+			<td>{% if risk.can_decide and not analysis.is_snapshot %}
+				<form method="post" action="{{ action_url }}" class="rm-form-compact">
+					{% include 'hidden.html.twig' with {action: 'decision'} %}
+					<input type="hidden" name="risk_class" value="{{ risk.class }}"><input type="hidden" name="risk_id" value="{{ risk.id }}">
+					<select name="decision" aria-label="{{ 'RiskMgmt:WS:Decision'|dict_s }}">{% for code, label in decisions %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select>
+					<input type="text" name="justification" required maxlength="2000" placeholder="{{ 'RiskMgmt:WS:Justification'|dict_s }}" aria-label="{{ 'RiskMgmt:WS:Justification'|dict_s }}">
+					<button type="submit" class="ibo-button ibo-is-regular ibo-is-primary">{{ 'RiskMgmt:WS:RecordDecision'|dict_s }}</button>
+				</form>
+			{% endif %}</td>
+		</tr>
+	{% else %}
+		<tr><td colspan="5">{{ 'RiskMgmt:WS:NoApprover'|dict_s }}</td></tr>
+	{% endfor %}
+	</tbody>
+</table>

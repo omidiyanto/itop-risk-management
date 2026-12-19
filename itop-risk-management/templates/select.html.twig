@@ -1,0 +1,3 @@
+<select data-class="{{ cls }}" data-id="{{ id }}" data-field="{{ field }}"{% for name, val in extra|default({}) %} data-{{ name }}="{{ val }}"{% endfor %}{{ editable ? '' : ' disabled' }}>
+	{% for option, label in options %}<option value="{{ option }}"{{ option ~ '' == value ~ '' ? ' selected' : '' }}>{{ label }}</option>{% endfor %}
+</select>

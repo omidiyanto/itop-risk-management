@@ -1,0 +1,76 @@
+<div class="rm-cols">
+	<section class="rm-col">
+		<h2>{{ 'RiskMgmt:WS:AssetTree'|dict_s }}</h2>
+		{% if instances is empty %}<p>{{ 'RiskMgmt:WS:NoAsset'|dict_s }}</p>{% else %}
+		<table class="rm-table" id="rm-asset-tree">
+			<thead><tr><th>{{ 'RiskMgmt:WS:Asset'|dict_s }}</th><th>C</th><th>I</th><th>A</th><th></th></tr></thead>
+			<tbody>
+			{% for instance in instances %}
+				<tr{% if selected and selected.id == instance.id %} class="rm-selected"{% endif %}>
+					<td style="padding-left: {{ 0.4 + instance.depth * 1.4 }}em">
+						<a href="{{ instance.select_url }}">{{ instance.name }}</a>
+						{% if instance.scope == 'global' %}<span class="rm-tag" title="{{ 'RiskMgmt:WS:GlobalObject'|dict_s }}">⊕</span>{% endif %}
+					</td>
+					{% for criterion in ['confidentiality', 'integrity', 'availability'] %}
+						<td class="rm-num{{ attribute(instance, criterion ~ '_inherited') ? ' rm-inherited' : '' }}">{{ attribute(instance, criterion) >= 0 ? attribute(instance, criterion) : '' }}</td>
+					{% endfor %}
+					<td class="rm-links"><a href="{{ instance.risks_url }}">{{ 'RiskMgmt:WS:Tab:risks'|dict_s }}</a> · <a href="{{ instance.oprisks_url }}">{{ 'RiskMgmt:WS:Tab:oprisks'|dict_s }}</a> · <a href="{{ instance.url }}">iTop</a></td>
+				</tr>
+			{% endfor %}
+			</tbody>
+		</table>
+		<p class="rm-hint">{{ 'RiskMgmt:WS:InheritedHint'|dict_s }}</p>
+		{% endif %}
+		{% if can_add %}
+			<form method="post" action="{{ action_url }}" class="rm-form">
+				{% include 'hidden.html.twig' with {action: 'add_asset'} %}
+				<h3>{{ 'RiskMgmt:WS:AddAsset'|dict_s }}</h3>
+				<label>{{ 'RiskMgmt:WS:LibraryObject'|dict_s }}
+					<select name="object_id" required>
+						<option value="">--</option>
+						{% for category, objects in library %}
+							<optgroup label="{{ category }}">{% for id, name in objects %}<option value="{{ id }}">{{ name }}</option>{% endfor %}</optgroup>
+						{% endfor %}
+					</select>
+				</label>
+				<label>{{ 'RiskMgmt:WS:Parent'|dict_s }}
+					<select name="parent_id">
+						<option value="0">{{ 'RiskMgmt:WS:TopLevel'|dict_s }}</option>
+						{% for instance in instances %}<option value="{{ instance.id }}">{{ instance.indent }}{{ instance.name }}</option>{% endfor %}
+					</select>
+				</label>
+				<button type="submit" class="ibo-button ibo-is-regular ibo-is-primary">{{ 'RiskMgmt:WS:Add'|dict_s }}</button>
+			</form>
+		{% endif %}
+	</section>
+	<section class="rm-col">
+		{% if selected %}
+			<h2>{{ selected.name }}</h2>
+			<p><a href="{{ selected.url }}">{{ 'RiskMgmt:WS:OpenInItop'|dict_s }}</a></p>
+			<table class="rm-table" data-row data-refresh="#rm-asset-tree">
+				<thead><tr><th>{{ 'RiskMgmt:WS:ImpactType'|dict_s }}</th><th>C</th><th>I</th><th>A</th><th>{{ 'RiskMgmt:WS:Hidden'|dict_s }}</th></tr></thead>
+				<tbody>
+				{% for consequence in consequences %}
+					<tr>
+						<td>{{ consequence.type }}</td>
+						{% for criterion in ['confidentiality', 'integrity', 'availability'] %}
+							<td>{% include 'select.html.twig' with {cls: 'RiskInstanceConsequence', id: consequence.id, field: criterion, value: attribute(consequence, criterion), options: impact_scale, editable: can_edit} %}</td>
+						{% endfor %}
+						<td><input type="checkbox" aria-label="{{ 'RiskMgmt:WS:Hidden'|dict_s }}" data-class="RiskInstanceConsequence" data-id="{{ consequence.id }}" data-field="is_hidden"{{ consequence.is_hidden ? ' checked' : '' }}{{ can_edit ? '' : ' disabled' }}></td>
+					</tr>
+				{% endfor %}
+				</tbody>
+				<tfoot>
+					<tr><th>{{ 'RiskMgmt:WS:AssetImpact'|dict_s }}</th>
+						{% for criterion in ['confidentiality', 'integrity', 'availability'] %}
+							<td data-value="{{ criterion }}" class="rm-num">{{ attribute(selected, criterion) >= 0 ? attribute(selected, criterion) : '' }}</td>
+						{% endfor %}
+						<td></td></tr>
+				</tfoot>
+			</table>
+			<p class="rm-hint">{{ 'RiskMgmt:WS:ConsequenceHint'|dict_s }}</p>
+		{% else %}
+			<p>{{ 'RiskMgmt:WS:SelectAsset'|dict_s }}</p>
+		{% endif %}
+	</section>
+</div>

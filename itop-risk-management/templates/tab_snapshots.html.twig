@@ -1,0 +1,48 @@
+<div class="rm-cols">
+	<section class="rm-col">
+		<h2>{{ 'RiskMgmt:WS:Tab:snapshots'|dict_s }}</h2>
+		{% if can_snapshot %}
+			<form method="post" action="{{ action_url }}" class="rm-form">
+				{% include 'hidden.html.twig' with {action: 'snapshot'} %}
+				<label>{{ 'RiskMgmt:WS:Comment'|dict_s }}<input type="text" name="comment" maxlength="2000"></label>
+				<button type="submit" class="ibo-button ibo-is-regular ibo-is-primary">{{ 'RiskMgmt:WS:CreateSnapshot'|dict_s }}</button>
+			</form>
+		{% endif %}
+		<table class="rm-table">
+			<thead><tr><th>{{ 'RiskMgmt:WS:Date'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Comment'|dict_s }}</th><th></th></tr></thead>
+			<tbody>
+			{% for snapshot in rows %}
+				<tr><td><a href="{{ snapshot.view }}">{{ snapshot.created_at }}</a></td><td>{{ snapshot.comment }}</td>
+					<td>{% if can_restore %}
+						<form method="post" action="{{ action_url }}" class="rm-inline">
+							{% include 'hidden.html.twig' with {action: 'restore'} %}
+							<input type="hidden" name="snapshot_id" value="{{ snapshot.id }}">
+							<label class="rm-confirm"><input type="checkbox" required> {{ 'RiskMgmt:WS:RestoreConfirm'|dict_s }}</label>
+							<button type="submit" class="ibo-button ibo-is-regular ibo-is-danger">{{ 'RiskMgmt:WS:Restore'|dict_s }}</button>
+						</form>
+						<a href="{{ snapshot.delete }}">{{ 'RiskMgmt:WS:Delete'|dict_s }}</a>
+					{% endif %}</td></tr>
+			{% else %}
+				<tr><td colspan="3">-</td></tr>
+			{% endfor %}
+			</tbody>
+		</table>
+	</section>
+	<section class="rm-col">
+		<h2>{{ 'RiskMgmt:WS:Export'|dict_s }}</h2>
+		<form method="post" action="{{ export_url }}" class="rm-form">
+			{% include 'hidden.html.twig' with {action: 'export'} %}
+			<label>{{ 'RiskMgmt:WS:Password'|dict_s }}<input type="password" name="password" autocomplete="new-password"></label>
+			<p class="rm-hint">{{ 'RiskMgmt:WS:ExportHint'|dict_s }}</p>
+			<button type="submit" class="ibo-button ibo-is-regular ibo-is-primary">{{ 'RiskMgmt:WS:Download'|dict_s }}</button>
+		</form>
+		{% if can_duplicate %}
+			<h2>{{ 'RiskMgmt:WS:Duplicate'|dict_s }}</h2>
+			<form method="post" action="{{ action_url }}" class="rm-form">
+				{% include 'hidden.html.twig' with {action: 'duplicate'} %}
+				<label>{{ 'RiskMgmt:WS:Name'|dict_s }}<input type="text" name="name" maxlength="255"></label>
+				<button type="submit" class="ibo-button ibo-is-regular ibo-is-neutral">{{ 'RiskMgmt:WS:Duplicate'|dict_s }}</button>
+			</form>
+		{% endif %}
+	</section>
+</div>

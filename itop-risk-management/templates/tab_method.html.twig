@@ -1,0 +1,52 @@
+<p class="rm-hint">{{ 'RiskMgmt:WS:MethodHint'|dict_s }}</p>
+{% for step in steps %}
+	<section class="rm-step">
+		<h2>{{ loop.index }}. {{ step.label }}</h2>
+		<ul class="rm-checklist">
+		{% for item in step.items %}
+			<li>
+				<label><input type="checkbox" value="1" data-class="RiskAnalysis" data-id="{{ analysis.id }}" data-field="{{ item.field }}"{{ item.done ? ' checked' : '' }}{{ can_edit ? '' : ' disabled' }}> {{ item.label }}</label>
+				{% if item.url %}<a href="{{ item.url }}">{{ 'RiskMgmt:WS:Open'|dict_s }}</a>{% endif %}
+				{% if item.guide %}
+					<details class="rm-guide"><summary>{{ 'RiskMgmt:WS:Guide'|dict_s }}</summary><p class="rm-pre">{{ item.guide }}</p></details>
+				{% endif %}
+				{% if item.text_field %}
+					<label class="rm-block">{{ item.text_label }}
+						<textarea rows="4" data-class="RiskAnalysis" data-id="{{ analysis.id }}" data-field="{{ item.text_field }}"{{ can_edit ? '' : ' disabled' }}>{{ item.text }}</textarea>
+					</label>
+				{% endif %}
+				{% if item.trends %}
+					<table class="rm-table rm-questions">
+						<thead><tr><th>{{ 'RiskMgmt:WS:Question'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Answer'|dict_s }}</th></tr></thead>
+						<tbody>
+						{% for question in questions %}
+							<tr>
+								<td><a href="{{ question.url }}">{{ question.name }}</a></td>
+								<td>
+									{% if question.options and question.multichoice %}
+										<fieldset class="rm-choices" data-choices data-class="RiskTrendQuestion" data-id="{{ question.id }}" data-field="choices_list"{{ can_answer ? '' : ' disabled' }}>
+											<legend class="rm-hidden">{{ question.name }}</legend>
+											{% for choice, label in question.options %}<label><input type="checkbox" value="{{ choice }}"{{ choice in question.selected ? ' checked' : '' }}> {{ label }}</label>{% endfor %}
+										</fieldset>
+									{% elseif question.options %}
+										<select aria-label="{{ question.name }}" data-class="RiskTrendQuestion" data-id="{{ question.id }}" data-field="choices_list"{{ can_answer ? '' : ' disabled' }}>
+											<option value="">-</option>
+											{% for choice, label in question.options %}<option value="{{ choice }}"{{ choice in question.selected ? ' selected' : '' }}>{{ label }}</option>{% endfor %}
+										</select>
+									{% elseif question.type == 'choice' %}{{ question.choices }}{% if question.choices and question.response %} · {% endif %}{% endif %}
+									{% if question.type == 'text' or question.response %}
+										{% include 'text.html.twig' with {cls: 'RiskTrendQuestion', id: question.id, field: 'response', value: question.response, editable: can_answer} %}
+									{% endif %}
+								</td>
+							</tr>
+						{% else %}
+							<tr><td colspan="2">-</td></tr>
+						{% endfor %}
+						</tbody>
+					</table>
+				{% endif %}
+			</li>
+		{% endfor %}
+		</ul>
+	</section>
+{% endfor %}

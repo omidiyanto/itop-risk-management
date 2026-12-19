@@ -1,0 +1,34 @@
+<div class="rm-ws">
+	<div class="rm-header"><h1>{{ 'RiskMgmt:WS:Title'|dict_s }}</h1></div>
+	{% include 'messages.html.twig' %}
+	<div class="rm-cols">
+		<section class="rm-col">
+			<h2>{{ 'RiskMgmt:WS:AllAnalyses'|dict_s }}</h2>
+			{% if can_create %}<p><a class="ibo-button ibo-is-regular ibo-is-primary" href="{{ new_url }}">{{ 'RiskMgmt:WS:NewAnalysis'|dict_s }}</a></p>{% endif %}
+			<table class="rm-table">
+				<thead><tr><th>{{ 'RiskMgmt:WS:Name'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Organization'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Type'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Status'|dict_s }}</th></tr></thead>
+				<tbody>
+				{% for item in analyses %}
+					<tr><td><a href="{{ item.url }}">{{ item.name }}</a></td><td>{{ item.org }}</td><td>{{ item.type }}</td><td>{{ item.status }}</td></tr>
+				{% else %}
+					<tr><td colspan="4">-</td></tr>
+				{% endfor %}
+				</tbody>
+			</table>
+		</section>
+		{% if can_create %}
+		<section class="rm-col">
+			<h2>{{ 'RiskMgmt:WS:Import'|dict_s }}</h2>
+			<form method="post" action="{{ action_url }}" enctype="multipart/form-data" class="rm-form">
+				{% include 'hidden.html.twig' with {action: 'import'} %}
+				<label>{{ 'RiskMgmt:WS:File'|dict_s }}<input type="file" name="file" required accept=".json,.enc,.bin,application/json"></label>
+				<label>{{ 'RiskMgmt:WS:Password'|dict_s }}<input type="password" name="password" autocomplete="off"></label>
+				<label>{{ 'RiskMgmt:WS:Organization'|dict_s }}<select name="org_id" required>{% for id, name in orgs %}<option value="{{ id }}">{{ name }}</option>{% endfor %}</select></label>
+				<label>{{ 'RiskMgmt:WS:Name'|dict_s }}<input type="text" name="name" maxlength="255"></label>
+				<p class="rm-hint">{{ 'RiskMgmt:WS:ImportHint'|dict_s }}</p>
+				<button type="submit" class="ibo-button ibo-is-regular ibo-is-primary">{{ 'RiskMgmt:WS:Import'|dict_s }}</button>
+			</form>
+		</section>
+		{% endif %}
+	</div>
+</div>

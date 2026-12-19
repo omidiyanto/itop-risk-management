@@ -1,0 +1,38 @@
+{% include 'filters.html.twig' %}
+<div class="rm-scroll">
+<table class="rm-table rm-sheet">
+	<thead>
+		<tr>
+			<th rowspan="2">{{ 'RiskMgmt:WS:Asset'|dict_s }}</th><th colspan="3">{{ 'RiskMgmt:WS:Impact'|dict_s }}</th>
+			<th rowspan="2">{{ 'RiskMgmt:WS:Threat'|dict_s }}</th><th rowspan="2">{{ 'RiskMgmt:WS:Probability'|dict_s }}</th>
+			<th rowspan="2">{{ 'RiskMgmt:WS:Vulnerability'|dict_s }}</th><th rowspan="2">{{ 'RiskMgmt:WS:ExistingControls'|dict_s }}</th>
+			<th rowspan="2">{{ 'RiskMgmt:WS:Qualification'|dict_s }}</th><th colspan="3">{{ 'RiskMgmt:WS:CurrentRisk'|dict_s }}</th>
+			<th rowspan="2">{{ 'RiskMgmt:WS:Max'|dict_s }}</th><th rowspan="2">{{ 'RiskMgmt:WS:Treatment'|dict_s }}</th>
+			<th rowspan="2">{{ 'RiskMgmt:WS:Reduction'|dict_s }}</th><th rowspan="2">{{ 'RiskMgmt:WS:ResidualRisk'|dict_s }}</th>
+		</tr>
+		<tr><th>C</th><th>I</th><th>A</th><th>C</th><th>I</th><th>A</th></tr>
+	</thead>
+	<tbody>
+	{% for risk in rows %}
+		<tr data-row>
+			<td><a href="{{ risk.url }}">{{ risk.instance }}</a>{% if risk.is_specific %} <span class="rm-tag">{{ 'RiskMgmt:WS:Specific'|dict_s }}</span>{% endif %}</td>
+			<td class="rm-num">{{ risk.c >= 0 ? risk.c : '' }}</td><td class="rm-num">{{ risk.i >= 0 ? risk.i : '' }}</td><td class="rm-num">{{ risk.a >= 0 ? risk.a : '' }}</td>
+			<td>{{ risk.threat }}</td>
+			<td>{% include 'select.html.twig' with {cls: 'RiskInformationRisk', id: risk.id, field: 'threat_rate', value: risk.threat_rate, options: threat_scale, editable: can_edit} %}</td>
+			<td>{{ risk.vulnerability }}</td>
+			<td>{% include 'text.html.twig' with {cls: 'RiskInformationRisk', id: risk.id, field: 'existing_controls', value: risk.existing_controls, editable: can_edit} %}</td>
+			<td>{% include 'select.html.twig' with {cls: 'RiskInformationRisk', id: risk.id, field: 'vulnerability_rate', value: risk.vulnerability_rate, options: vulnerability_scale, editable: can_edit} %}</td>
+			{% include 'value.html.twig' with {field: 'risk_confidentiality', value: risk.risk_confidentiality} %}
+			{% include 'value.html.twig' with {field: 'risk_integrity', value: risk.risk_integrity} %}
+			{% include 'value.html.twig' with {field: 'risk_availability', value: risk.risk_availability} %}
+			{% include 'value.html.twig' with {field: 'max_risk', value: risk.max_risk, level: 'current_level', level_value: risk.current_level} %}
+			<td>{% include 'select.html.twig' with {cls: 'RiskInformationRisk', id: risk.id, field: 'kind_of_measure', value: risk.kind_of_measure, options: kinds, editable: can_edit} %}</td>
+			<td>{% include 'select.html.twig' with {cls: 'RiskInformationRisk', id: risk.id, field: 'reduction_amount', value: risk.reduction_amount, options: reduction_scale, editable: can_edit} %}</td>
+			{% include 'value.html.twig' with {field: 'targeted_risk', value: risk.targeted_risk, level: 'residual_level', level_value: risk.residual_level} %}
+		</tr>
+	{% else %}
+		<tr><td colspan="16">{{ 'RiskMgmt:WS:NoRisk'|dict_s }}</td></tr>
+	{% endfor %}
+	</tbody>
+</table>
+</div>

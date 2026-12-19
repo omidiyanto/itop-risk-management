@@ -1,0 +1,45 @@
+# Publishes a GitHub release with the installable archives when a version tag (v1.0.0) is pushed.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check that the tag matches the version in the code
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          check() { grep -qF -- "$1" "$2" || { echo "::error file=$2::$2 does not declare version $version"; exit 1; }; }
+          check "<version>$version</version>" extension.xml
+          for module in itop-risk-management itop-risk-management-bridge-change; do
+            check "'$module/$version'," "$module/module.$module.php"
+          done
+
+      - name: Unit tests
+        run: |
+          eval "$(grep -E '^(VERSION|SHA256)=' tests/run-tests.sh)"
+          curl -sfLo "$RUNNER_TEMP/phpunit.phar" "https://phar.phpunit.de/phpunit-$VERSION.phar"
+          echo "$SHA256  $RUNNER_TEMP/phpunit.phar" | sha256sum -c -
+          php "$RUNNER_TEMP/phpunit.phar" -c tests/phpunit.xml --testsuite unit
+
+      - name: Build the archives
+        run: |
+          for format in zip tar.gz; do
+            git archive --format="$format" --prefix=itop-risk-management/ -o "itop-risk-management.$format" HEAD
+          done
+          sha256sum itop-risk-management.zip itop-risk-management.tar.gz > SHA256SUMS
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" itop-risk-management.zip itop-risk-management.tar.gz SHA256SUMS --verify-tag --generate-notes

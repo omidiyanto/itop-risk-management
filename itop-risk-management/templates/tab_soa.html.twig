@@ -1,0 +1,35 @@
+<form method="get" action="{{ filter_url }}" class="rm-filters">
+	<input type="hidden" name="exec_module" value="itop-risk-management"><input type="hidden" name="exec_page" value="index.php">
+	<input type="hidden" name="c[menu]" value="RiskManagement:Workspace"><input type="hidden" name="analysis_id" value="{{ analysis.id }}"><input type="hidden" name="tab" value="soa">
+	<label>{{ 'RiskMgmt:WS:Referential'|dict_s }}
+		<select name="referential_id">{% for id, name in referentials %}<option value="{{ id }}"{{ id == referential_id ? ' selected' : '' }}>{{ name }}</option>{% endfor %}</select>
+	</label>
+	<button type="submit" class="ibo-button ibo-is-regular ibo-is-neutral">{{ 'RiskMgmt:WS:Show'|dict_s }}</button>
+	{% if not analysis.is_snapshot %}<a href="{{ referentials_url }}">{{ 'RiskMgmt:WS:ManageReferentials'|dict_s }}</a>{% endif %}
+</form>
+<p class="rm-hint">{{ 'RiskMgmt:WS:SoaHint'|dict_s }}</p>
+<div class="rm-scroll">
+<table class="rm-table rm-sheet">
+	<thead><tr><th>{{ 'RiskMgmt:WS:Code'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Control'|dict_s }}</th>
+		{% for flag in ['ex', 'lr', 'co', 'br', 'bp', 'rra'] %}<th title="{{ ('RiskMgmt:WS:Soa:' ~ flag)|dict_s }}">{{ flag|upper }}</th>{% endfor %}
+		<th>{{ 'RiskMgmt:WS:Remarks'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Evidences'|dict_s }}</th><th>{{ 'RiskMgmt:WS:Actions'|dict_s }}</th>
+		<th>{{ 'RiskMgmt:WS:Compliance'|dict_s }}</th><th>{{ 'RiskMgmt:WS:LinkedRisks'|dict_s }}</th></tr></thead>
+	<tbody>
+	{% for soa in rows %}
+		<tr data-row>
+			<td><a href="{{ soa.url }}">{{ soa.measure_code }}</a></td><td>{{ soa.measure_name }}<div class="rm-sub">{{ soa.category_name }}</div></td>
+			{% for flag in ['ex', 'lr', 'co', 'br', 'bp', 'rra'] %}
+				<td class="rm-center"><input type="checkbox" aria-label="{{ ('RiskMgmt:WS:Soa:' ~ flag)|dict_s }}" data-class="RiskSoa" data-id="{{ soa.id }}" data-field="{{ flag }}"{{ attribute(soa, flag) ? ' checked' : '' }}{{ can_edit ? '' : ' disabled' }}></td>
+			{% endfor %}
+			{% for field in ['remarks', 'evidences', 'actions'] %}
+				<td>{% include 'text.html.twig' with {cls: 'RiskSoa', id: soa.id, field: field, value: attribute(soa, field), editable: can_edit} %}</td>
+			{% endfor %}
+			<td>{% include 'select.html.twig' with {cls: 'RiskSoa', id: soa.id, field: 'compliance_id', value: soa.compliance_id, options: compliance_options, editable: can_edit} %}</td>
+			<td class="rm-num">{{ soa.info_risks + soa.op_risks }}</td>
+		</tr>
+	{% else %}
+		<tr><td colspan="13">{{ 'RiskMgmt:WS:NoSoa'|dict_s }}</td></tr>
+	{% endfor %}
+	</tbody>
+</table>
+</div>

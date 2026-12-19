@@ -1,0 +1,24 @@
+{# @license http://opensource.org/licenses/AGPL-3.0 #}
+<div class="rm-ws" data-save-url="{{ save_url }}" data-transaction="{{ transaction_id }}" data-analysis="{{ analysis.id }}"
+	 data-error="{{ 'RiskMgmt:WS:Error'|dict_s }}" data-saved="{{ 'RiskMgmt:WS:Saved'|dict_s }}">
+	<div class="rm-header">
+		<h1>{{ analysis.name }} <span class="rm-badge">{{ analysis.type_label }}</span></h1>
+		<div class="rm-sub">
+			{{ analysis.org_name }} ·
+			<a href="{{ analysis.url }}">{{ 'RiskMgmt:WS:OpenInItop'|dict_s }}</a> ·
+			<a href="{{ home_url }}">{{ 'RiskMgmt:WS:AllAnalyses'|dict_s }}</a>
+		</div>
+		{% if analysis.is_snapshot %}
+			<div class="rm-alert rm-alert-warning">{{ 'RiskMgmt:WS:SnapshotBanner'|dict_s }}
+				{% if analysis.live_url %}<a href="{{ analysis.live_url }}">{{ 'RiskMgmt:WS:BackToAnalysis'|dict_s }}</a>{% endif %}</div>
+		{% endif %}
+	</div>
+	{% include 'messages.html.twig' %}
+	<div class="rm-status" role="status" aria-live="polite"></div>
+	<nav class="rm-tabs" aria-label="{{ 'RiskMgmt:WS:Tabs'|dict_s }}">
+		{% for item in tabs %}
+			<a href="{{ item.url }}"{% if item.code == tab %} class="rm-active" aria-current="page"{% endif %}>{{ item.label }}</a>
+		{% endfor %}
+	</nav>
+	<div class="rm-tab">{% include 'tab_' ~ tab ~ '.html.twig' %}</div>
+</div>

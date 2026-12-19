@@ -1,0 +1,45 @@
+{% include 'filters.html.twig' %}
+{% set stages = show_brut ? ['brut', 'net', 'targeted'] : ['net', 'targeted'] %}
+<div class="rm-scroll">
+<table class="rm-table rm-sheet">
+	<thead>
+		<tr>
+			<th rowspan="2">{{ 'RiskMgmt:WS:Asset'|dict_s }}</th><th rowspan="2">{{ 'RiskMgmt:WS:Risk'|dict_s }}</th>
+			{% for stage in stages %}
+				<th colspan="{{ types|length + 2 }}">{{ ('RiskMgmt:WS:Stage:' ~ stage)|dict_s }}</th>
+				{% if stage == 'net' %}<th rowspan="2">{{ 'RiskMgmt:WS:ExistingControls'|dict_s }}</th><th rowspan="2">{{ 'RiskMgmt:WS:Treatment'|dict_s }}</th>{% endif %}
+			{% endfor %}
+		</tr>
+		<tr>
+			{% for stage in stages %}
+				<th>{{ 'RiskMgmt:WS:Probability'|dict_s }}</th>{% for type in types %}<th>{{ type }}</th>{% endfor %}<th>{{ 'RiskMgmt:WS:Risk'|dict_s }}</th>
+			{% endfor %}
+		</tr>
+	</thead>
+	<tbody>
+	{% for risk in rows %}
+		<tr data-row>
+			<td>{{ risk.instance }}</td>
+			<td><a href="{{ risk.url }}">{{ risk.code }} {{ risk.name }}</a>{% if risk.is_specific %} <span class="rm-tag">{{ 'RiskMgmt:WS:Specific'|dict_s }}</span>{% endif %}</td>
+			{% for stage in stages %}
+				<td>{% include 'select.html.twig' with {cls: 'RiskOperationalRisk', id: risk.id, field: stage ~ '_prob', value: attribute(risk, stage ~ '_prob'), options: likelihood_scale, editable: can_edit} %}</td>
+				{% for typeId, type in types %}
+					<td>{% if risk.impacts[typeId] is defined %}{% include 'select.html.twig' with {cls: 'RiskOperationalRiskImpact', id: risk.impacts[typeId].id, field: stage ~ '_value', value: attribute(risk.impacts[typeId], stage ~ '_value'), options: impact_scale, editable: can_edit} %}{% endif %}</td>
+				{% endfor %}
+				{% if stage == 'brut' %}
+					{% include 'value.html.twig' with {field: 'brut_risk', value: risk.brut_risk} %}
+				{% else %}
+					{% include 'value.html.twig' with {field: stage ~ '_risk', value: attribute(risk, stage ~ '_risk'), level: stage ~ '_level', level_value: attribute(risk, stage ~ '_level')} %}
+				{% endif %}
+				{% if stage == 'net' %}
+					<td>{% include 'text.html.twig' with {cls: 'RiskOperationalRisk', id: risk.id, field: 'existing_controls', value: risk.existing_controls, editable: can_edit} %}</td>
+					<td>{% include 'select.html.twig' with {cls: 'RiskOperationalRisk', id: risk.id, field: 'kind_of_measure', value: risk.kind_of_measure, options: kinds, editable: can_edit} %}</td>
+				{% endif %}
+			{% endfor %}
+		</tr>
+	{% else %}
+		<tr><td colspan="20">{{ 'RiskMgmt:WS:NoRisk'|dict_s }}</td></tr>
+	{% endfor %}
+	</tbody>
+</table>
+</div>

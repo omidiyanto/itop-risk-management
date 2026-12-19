@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension format="1.0">
+	<extension_code>itop-risk-management</extension_code>
+	<version>1.0.0</version>
+	<label>Risk Management (MONARC method)</label>
+	<description>Information security risk analysis and management based on the MONARC method (ISO/IEC 27005), with ISO/IEC 27001:2022 statement of applicability, treatment plan, deliverables and the MONARC knowledge base.</description>
+	<mandatory>false</mandatory>
+	<more_info_url>https://www.monarc.lu/</more_info_url>
+</extension>
