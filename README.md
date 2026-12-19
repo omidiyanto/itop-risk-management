@@ -7,6 +7,7 @@
 [![Release](https://img.shields.io/github/v/release/omidiyanto/itop-risk-management?logo=github&color=1d2bd8)](https://github.com/omidiyanto/itop-risk-management/releases/latest)
 [![Release build](https://github.com/omidiyanto/itop-risk-management/actions/workflows/release.yml/badge.svg)](https://github.com/omidiyanto/itop-risk-management/actions/workflows/release.yml)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-663399?logo=gnu)](LICENSE)
+[![Contributions welcome](https://img.shields.io/badge/Contributions-welcome-2ea44f)](#contributing)
 
 [![iTop 3.2+](https://img.shields.io/badge/iTop-3.2%2B_%28tested_on_3.3.0--1%29-ea7d1e)](https://www.combodo.com/itop)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net/)
@@ -17,7 +18,7 @@
 ![ISO/IEC 27001:2022](https://img.shields.io/badge/ISO%2FIEC-27001%3A2022-0a7ea4)
 ![ISO/IEC 27005](https://img.shields.io/badge/ISO%2FIEC-27005-0a7ea4)
 
-[Features](#features) · [Installation](#installation) · [Getting started](#getting-started) · [Security](#security) · [Tests](#tests) · [License](#license-and-attribution)
+[Features](#features) · [Installation](#installation) · [Uninstallation](#uninstallation) · [Getting started](#getting-started) · [Security](#security) · [Tests](#tests) · [Contributing](#contributing) · [License](#license-and-attribution)
 
 </div>
 
@@ -60,8 +61,9 @@ ISO/IEC 27001:2022 statement of applicability.
    ```
 
    The result must be `<iTop>/extensions/itop-risk-management/extension.xml`.
-2. Run the iTop setup (`<iTop>/setup/`, choose *Upgrade*) and select **Risk Management (MONARC method)** in the
-   *extensions* step. The Change Management link is selected automatically when Change Management is installed.
+2. Run the iTop setup (`<iTop>/setup/`) to upgrade your instance and select **Risk Management (MONARC method)** in the
+   *Extensions* step. `conf/production/config-itop.php` must be writable during the setup (`chmod u+w`). The Change
+   Management link is selected automatically when Change Management is installed.
 3. The first installation imports the MONARC knowledge base, which takes about a minute. To import it again or to change
    the language of its labels, use *Risk Management > Import MONARC knowledge base* or the command below.
 4. Restart the web server after the setup (for example `apache2ctl -k graceful`). Otherwise the APCu cache may still hold
@@ -96,6 +98,60 @@ In `config-itop.php`, section `itop-risk-management`:
 | `kb_language` | `2` | Language of the knowledge base labels (1 FR, 2 EN, 3 DE, 4 NL) |
 | `kb_import_on_install` | `true` | Import the knowledge base at the first installation |
 | `import_max_size` | `52428800` | Maximum size of an imported analysis file, in bytes |
+
+## Uninstallation
+
+iTop keeps the data of a removed extension. Steps 1 to 5 remove the extension and leave its data in the database, unused:
+if you install the extension again, your analyses come back. Step 6 also deletes the data.
+
+Your other iTop data is not affected. The extension stores everything in its own tables (`riskmgmt_*`) and adds no column
+to iTop's tables. Changes created from recommendations are kept.
+
+1. **Back up** the database, and export the analyses you want to keep (*Snapshots & export* tab).
+2. **Prepare iTop** while the extension is still installed:
+   - Give another profile to users who only have Risk Manager, Risk Analyst or Risk Auditor. These profiles are deleted,
+     and a user without a profile has no access.
+   - Delete the triggers and saved queries (query phrasebook) that use a class of this extension, such as `RiskAnalysis`.
+     They cause errors once the class is gone.
+3. **Run the iTop setup** (`<iTop>/setup/`, choose *Continue*, not *Keep current choices*). In the *Extensions* step,
+   clear **Risk Management (MONARC method)**, then follow the wizard to the end. `conf/production/config-itop.php` must be
+   writable (`chmod u+w`); iTop makes it read-only again at the end.
+4. **Delete the folder** `<iTop>/extensions/itop-risk-management`, only after the setup has succeeded. If the folder is
+   removed first, the setup can fail.
+5. **Restart the web server** (for example `apache2ctl -k graceful`).
+6. **Optional: delete the data.** Run this once, after steps 1 to 5, in the iTop database with the `mysql` or `mariadb`
+   client:
+
+   > ⚠️ **This permanently deletes all risk analyses, the knowledge base and their history.** Only a backup can bring
+   > them back.
+
+   ```sql
+   -- Tables of the extension
+   SET SESSION group_concat_max_len = 1000000;
+   SELECT CONCAT('DROP TABLE ', GROUP_CONCAT('`', table_name, '`')) INTO @sql
+     FROM information_schema.tables
+     WHERE table_schema = DATABASE() AND table_name LIKE 'riskmgmt\_%';
+   PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+   -- Change history of its objects
+   SELECT CONCAT('DELETE op', GROUP_CONCAT(', `', table_name, '`' SEPARATOR ''), ' FROM priv_changeop AS op',
+       GROUP_CONCAT(' LEFT JOIN `', table_name, '` ON `', table_name, '`.id = op.id' SEPARATOR ''),
+       ' WHERE op.objclass LIKE ''Risk%'' OR op.objclass LIKE ''lnkRisk%''') INTO @sql
+     FROM information_schema.tables
+     WHERE table_schema = DATABASE() AND table_name LIKE 'priv\_changeop\_%';
+   PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+   -- Files attached to its objects
+   DELETE FROM attachment WHERE item_class LIKE 'Risk%';
+   DELETE FROM inline_image WHERE item_class LIKE 'Risk%';
+   ```
+
+   - The history and attachments are selected by class name (`Risk...`, `lnkRisk...`). If another extension has classes
+     that start the same way, adapt the conditions.
+   - If iTop uses a table prefix (`db_subname` in `config-itop.php`), add it to the table names.
+
+Two harmless traces remain: the `itop-risk-management` section in `config-itop.php`, which you can delete, and users' display
+preferences, such as the columns chosen in a list.
 
 ## Getting started
 
@@ -177,6 +233,18 @@ The browser tests of the Workspace run in headless Chromium from the host. They 
 ```sh
 ITOP_AUTH_USER=<admin> ITOP_AUTH_PWD=<password> tests/run-e2e.sh
 ```
+
+## Contributing
+
+This project is open source, and contributions are welcome: bug reports, ideas, translations, documentation and code.
+
+- **Found a bug or have an idea?** [Open an issue](https://github.com/omidiyanto/itop-risk-management/issues). For a bug,
+  include your iTop and PHP versions and the steps to reproduce it.
+- **Want to change something?** Fork the repository, create a branch, and open a pull request against `main`. For a large
+  change, open an issue first so that we can agree on the approach.
+- **Before you open a pull request**, run the [tests](#tests), and add one for any new behavior.
+
+By contributing, you agree that your contribution is licensed under the [GNU AGPL v3](LICENSE), like the rest of the project.
 
 ## Publishing a release
 
