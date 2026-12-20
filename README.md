@@ -20,6 +20,8 @@
 
 [Features](#features) · [Installation](#installation) · [Uninstallation](#uninstallation) · [Getting started](#getting-started) · [Security](#security) · [Tests](#tests) · [Contributing](#contributing) · [License](#license-and-attribution)
 
+![Risk analysis workspace in iTop, Information risks tab: each row shows an asset, its threat and vulnerability, the current risk, the treatment and the residual risk](docs/img/overview.png)
+
 </div>
 
 This iTop extension adds a **Risk Management** menu next to Incident, Problem and Change Management. It rebuilds the
